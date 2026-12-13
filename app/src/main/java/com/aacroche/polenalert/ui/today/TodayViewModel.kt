@@ -1,6 +1,5 @@
 package com.aacroche.polenalert.ui.today
 
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aacroche.polenalert.domain.model.PollenLevel
@@ -68,13 +67,6 @@ class TodayViewModel @Inject constructor(
                 val savedHoursAgo =
                     this.fetchedAt?.let { Duration.between(it, clock.instant()).toHours() }
 
-                Log.d("TodayViewModel", "location label: $locationLabel")
-                Log.d("TodayViewModel", "name: ${this.name}")
-                Log.d("TodayViewModel", "place: ${this.place}")
-                Log.d("TodayViewModel", "isOffline: ${this.isOffline}")
-                Log.d("TodayViewModel", "isRefreshing: ${this.isRefreshing}")
-                Log.d("TodayViewModel", "savedAt: $savedAt")
-                Log.d("TodayViewModel", "savedHoursAgo: $savedHoursAgo")
                 Success(
                     today = visibleToday,
                     nextDays = this.days.drop(1),
