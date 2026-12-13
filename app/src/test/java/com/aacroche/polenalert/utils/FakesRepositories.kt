@@ -1,5 +1,6 @@
 package com.aacroche.polenalert.utils
 
+import com.aacroche.polenalert.domain.model.Coordinates
 import com.aacroche.polenalert.domain.model.DailyPollen
 import com.aacroche.polenalert.domain.model.DataResult
 import com.aacroche.polenalert.domain.model.Place
@@ -80,10 +81,17 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
 class FakeLocationRepository(
     var hasPermission: Boolean = true,
-    var location: com.aacroche.polenalert.domain.model.Coordinates? = com.aacroche.polenalert.domain.model.Coordinates(40.4168, -3.7038)
+    var location: Coordinates? = Coordinates(40.4168, -3.7038),
+    var placeName: Place? = null,
 ) : LocationRepository {
+    var getPlaceNameCalls = 0
+
     override fun hasLocationPermission(): Boolean = hasPermission
-    override suspend fun getCurrentLocation(): com.aacroche.polenalert.domain.model.Coordinates? = location
+    override suspend fun getCurrentLocation(): Coordinates? = location
+    override suspend fun getPlaceName(coordinates: Coordinates): Place? {
+        getPlaceNameCalls++
+        return placeName
+    }
 }
 
 class FakeGeocodingRepository : GeocodingRepository {
