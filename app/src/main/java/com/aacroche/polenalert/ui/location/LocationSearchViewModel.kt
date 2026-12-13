@@ -6,6 +6,7 @@ import com.aacroche.polenalert.domain.model.DataResult
 import com.aacroche.polenalert.domain.model.Place
 import com.aacroche.polenalert.domain.repository.GeocodingRepository
 import com.aacroche.polenalert.domain.repository.UserPreferencesRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +20,7 @@ import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 import java.util.Locale
 
+@HiltViewModel
 class LocationSearchViewModel @Inject constructor(
     private val geocodingRepository: GeocodingRepository,
     private val preferencesRepository: UserPreferencesRepository,

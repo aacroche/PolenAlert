@@ -98,4 +98,10 @@
     <string name="location_search_error">Couldn\'t search. Please try again.</string>
     <string name="back">Back</string>
     <string name="clear">Clear</string>
+
+    <string name="profile_location_title">Location</string>
+    <string name="profile_location_current">Your current location</string>
+    <string name="profile_location_current_subtitle">Using your phone\'s location</string>
+    <string name="profile_location_choose">Choose city</string>
+    <string name="profile_location_change">Change</string>
 </resources>

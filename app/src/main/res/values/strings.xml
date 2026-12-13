@@ -98,4 +98,9 @@
     <string name="back">Volver</string>
     <string name="clear">Borrar</string>
 
+    <string name="profile_location_title">Ubicación</string>
+    <string name="profile_location_current">Tu ubicación actual</string>
+    <string name="profile_location_current_subtitle">Se usa la ubicación del móvil</string>
+    <string name="profile_location_choose">Elegir ciudad</string>
+    <string name="profile_location_change">Cambiar</string>
 </resources>

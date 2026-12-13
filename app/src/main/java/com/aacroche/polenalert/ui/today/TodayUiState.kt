@@ -16,12 +16,15 @@ sealed interface TodayUiState {
         @StringRes val greeting: Int,
         val dominant: PollenReading,
         val name: String,
+        val locationLabel: String?,
+        val hasLocation: Boolean,
         val isOffline: Boolean,
         val savedAt: LocalDateTime?,
         val savedHoursAgo: Long?,
         val isRefreshing: Boolean,
     ) : TodayUiState
-    data object OutOfSeason : TodayUiState
+
+    data class OutOfSeason(val locationLabel: String?) : TodayUiState
     data object OutOfCoverage : TodayUiState
     data object LocationUnavailable : TodayUiState
     data class NoLocation(
@@ -29,7 +32,13 @@ sealed interface TodayUiState {
         @StringRes val greeting: Int,
         val name: String
     ) : TodayUiState
+
     data class Error(val error: DataError) : TodayUiState
-    data class NoAllergies(val date: LocalDate, @StringRes val greeting: Int, val name: String) :
+    data class NoAllergies(
+        val date: LocalDate,
+        @StringRes val greeting: Int,
+        val name: String,
+        val locationLabel: String?
+    ) :
         TodayUiState
 }

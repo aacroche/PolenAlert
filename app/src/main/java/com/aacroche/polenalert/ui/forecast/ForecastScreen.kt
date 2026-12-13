@@ -108,7 +108,7 @@ fun ForecastScreen(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        TodayHeader(location = stringResource(R.string.madrid_location))
+        TodayHeader(state.headerText())
         Box(modifier = Modifier.weight(1f)) {
             when (state) {
                 is ForecastUiState.Success -> {
@@ -505,6 +505,7 @@ private fun ForecastScreenPreview() {
                     LocalDate.now().plusDays(2),
                     LocalDate.now().plusDays(3)
                 ),
+                locationLabel = "Madrid, Spain",
                 forecasts = listOf(
                     PollenForecast(
                         type = PollenType.GRASS,
@@ -546,4 +547,16 @@ private fun ForecastScreenPreview() {
             onSearchLocation = {}
         )
     }
+}
+
+@Composable
+private fun ForecastUiState.headerText(): String = when (this) {
+    is ForecastUiState.Success -> locationLabel ?: stringResource(R.string.profile_location_current)
+    ForecastUiState.Loading -> ""
+    ForecastUiState.Empty -> ""
+    is ForecastUiState.Error -> stringResource(R.string.profile_location_current)
+    ForecastUiState.LocationUnavailable -> stringResource(R.string.profile_location_current)
+    is ForecastUiState.NoAllergies -> locationLabel ?: stringResource(R.string.profile_location_current)
+    is ForecastUiState.NoLocation -> stringResource(R.string.profile_location_current)
+    ForecastUiState.OutOfCoverage -> stringResource(R.string.profile_location_current)
 }

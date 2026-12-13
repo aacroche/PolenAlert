@@ -10,6 +10,7 @@ sealed interface ForecastUiState {
     data object Loading : ForecastUiState
     data class Success(
         val days: List<LocalDate>,
+        val locationLabel: String?,
         val forecasts: List<PollenForecast>,
         val isOffline: Boolean,
         val savedAt: LocalDateTime?,
@@ -20,7 +21,7 @@ sealed interface ForecastUiState {
     data object OutOfCoverage : ForecastUiState
     data object LocationUnavailable : ForecastUiState
     data class Error(val error: DataError) : ForecastUiState
-    data class NoAllergies(val date: LocalDate, @StringRes val greeting: Int, val name: String) :
+    data class NoAllergies(val date: LocalDate, @StringRes val greeting: Int, val name: String, val locationLabel: String?) :
         ForecastUiState
     data class NoLocation(
         val date: LocalDate,

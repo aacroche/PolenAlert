@@ -63,6 +63,10 @@ class ForecastViewModel @Inject constructor(
                         this.fetchedAt?.let { Duration.between(it, clock.instant()).toHours() }
                     Success(
                         days = days,
+                        locationLabel = this.place?.let { p ->
+                            listOf(p.name, p.region).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                                .ifEmpty { null }
+                        },
                         forecasts = forecasts,
                         isOffline = this.isOffline,
                         savedAt = savedAt,
@@ -81,7 +85,11 @@ class ForecastViewModel @Inject constructor(
             NoAllergies(
                 date = now.toLocalDate(),
                 greeting = greetingFor(now.hour),
-                name = this.name
+                name = this.name,
+                locationLabel = this.place?.let { p ->
+                    listOf(p.name, p.region).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                        .ifEmpty { null }
+                }
             )
         }
 

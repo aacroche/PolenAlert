@@ -1,5 +1,6 @@
 package com.aacroche.polenalert.ui.today
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aacroche.polenalert.domain.model.PollenLevel
@@ -54,15 +55,26 @@ class TodayViewModel @Inject constructor(
             }
             val visibleToday = today?.copy(readings = visibleReadings)
             val dominant = visibleToday?.dominantReading()
+            val locationLabel = place?.let { p ->
+                listOf(p.name, p.region).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                    .ifEmpty { null }
 
+            }
             if (today == null || visibleReadings.isEmpty() || dominant == null) {
-                TodayUiState.OutOfSeason
+                TodayUiState.OutOfSeason(locationLabel)
             } else {
                 val now = LocalDateTime.now(clock)
                 val savedAt = this.fetchedAt?.atZone(clock.zone)?.toLocalDateTime()
                 val savedHoursAgo =
                     this.fetchedAt?.let { Duration.between(it, clock.instant()).toHours() }
 
+                Log.d("TodayViewModel", "location label: $locationLabel")
+                Log.d("TodayViewModel", "name: ${this.name}")
+                Log.d("TodayViewModel", "place: ${this.place}")
+                Log.d("TodayViewModel", "isOffline: ${this.isOffline}")
+                Log.d("TodayViewModel", "isRefreshing: ${this.isRefreshing}")
+                Log.d("TodayViewModel", "savedAt: $savedAt")
+                Log.d("TodayViewModel", "savedHoursAgo: $savedHoursAgo")
                 Success(
                     today = visibleToday,
                     nextDays = this.days.drop(1),
@@ -70,6 +82,8 @@ class TodayViewModel @Inject constructor(
                     greeting = greetingFor(now.hour),
                     dominant = dominant,
                     name = this.name,
+                    locationLabel = locationLabel,
+                    hasLocation = this.place != null,
                     isOffline = this.isOffline,
                     savedAt = savedAt,
                     savedHoursAgo = savedHoursAgo,
@@ -87,7 +101,11 @@ class TodayViewModel @Inject constructor(
             NoAllergies(
                 date = now.toLocalDate(),
                 greeting = greetingFor(now.hour),
-                name = this.name
+                name = this.name,
+                locationLabel = this.place?.let { p ->
+                    listOf(p.name, p.region).filter { !it.isNullOrBlank() }.joinToString(" · ")
+                        .ifEmpty { null }
+                }
             )
         }
 
