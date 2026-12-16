@@ -396,4 +396,39 @@ class TodayViewModelTest {
             assertEquals("Sevilla", success.locationLabel)
         }
     }
+
+    @Test
+    fun `when error state and place present then error state has locationLabel`() = runTest {
+        val coords = Coordinates(37.3891, -5.9845)
+        val sevilla = Place(name = "Sevilla", region = "Andalucía", country = "España", coordinates = coords)
+        fakePreferencesRepository.setManualPlace(sevilla)
+        fakePreferencesRepository.setAllergy(PollenType.GRASS, true)
+        fakeRepository.days.value = emptyList()
+        fakeRepository.refreshResult = DataResult.Error(DataError.NO_CONNECTION)
+
+        val viewModel = TodayViewModel(getMyPollenUseCase, clock)
+
+        viewModel.uiState.test {
+            assertEquals(TodayUiState.Loading, awaitItem())
+            advanceUntilIdle()
+            val errorState = awaitItem() as TodayUiState.Error
+            assertEquals("Sevilla · Andalucía", errorState.locationLabel)
+        }
+    }
+
+    @Test
+    fun `when no allergies state and place present then no allergies state has locationLabel`() = runTest {
+        val coords = Coordinates(37.3891, -5.9845)
+        val sevilla = Place(name = "Sevilla", region = "Andalucía", country = "España", coordinates = coords)
+        fakePreferencesRepository.setManualPlace(sevilla)
+
+        val viewModel = TodayViewModel(getMyPollenUseCase, clock)
+
+        viewModel.uiState.test {
+            assertEquals(TodayUiState.Loading, awaitItem())
+            advanceUntilIdle()
+            val noAllergiesState = awaitItem() as TodayUiState.NoAllergies
+            assertEquals("Sevilla · Andalucía", noAllergiesState.locationLabel)
+        }
+    }
 }

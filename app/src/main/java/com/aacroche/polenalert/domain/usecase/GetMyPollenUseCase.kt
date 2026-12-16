@@ -25,12 +25,12 @@ sealed interface MyPollenResult {
     val name: String
     val place: Place?
 
-    data class NoAllergiesSelected(override val name: String, override val place: Place? = null) :
+    data class NoAllergiesSelected(override val name: String, override val place: Place?) :
         MyPollenResult
 
     data class Data(
         override val name: String,
-        override val place: Place? = null,
+        override val place: Place?,
         val days: List<DailyPollen>,
         val isOffline: Boolean,
         val fetchedAt: Instant? = null,
@@ -47,13 +47,13 @@ sealed interface MyPollenResult {
 
     data class LocationPermissionRequired(
         override val name: String,
-        override val place: Place? = null
+        override val place: Place?
     ) : MyPollenResult
 
-    data class LocationUnavailable(override val name: String, override val place: Place? = null) :
+    data class LocationUnavailable(override val name: String, override val place: Place?) :
         MyPollenResult
 
-    data class OutOfCoverage(override val name: String, override val place: Place? = null) :
+    data class OutOfCoverage(override val name: String, override val place: Place?) :
         MyPollenResult
 }
 
@@ -100,7 +100,7 @@ class GetMyPollenUseCase @Inject constructor(
                 })
 
             !coordinates.isInPollenCoverage() ->
-                emitAll(preferencesRepository.preferences.map { MyPollenResult.OutOfCoverage(it.name) })
+                emitAll(preferencesRepository.preferences.map { MyPollenResult.OutOfCoverage(it.name, null) })
 
             else -> {
                 val place = locationRepository.getPlaceName(coordinates)
@@ -127,11 +127,11 @@ class GetMyPollenUseCase @Inject constructor(
                 days.isEmpty() && refresh == null -> MyPollenResult.Loading
                 days.isEmpty() && refresh is DataResult.Error -> MyPollenResult.Error(
                     prefs.name,
-                    null,
+                    place,
                     refresh.error
                 )
 
-                prefs.allergies.isEmpty() -> MyPollenResult.NoAllergiesSelected(prefs.name)
+                prefs.allergies.isEmpty() -> MyPollenResult.NoAllergiesSelected(prefs.name, place)
                 else -> MyPollenResult.Data(
                     name = prefs.name,
                     place = place,

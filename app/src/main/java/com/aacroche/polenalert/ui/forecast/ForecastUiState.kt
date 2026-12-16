@@ -20,7 +20,7 @@ sealed interface ForecastUiState {
     data object Empty : ForecastUiState
     data object OutOfCoverage : ForecastUiState
     data object LocationUnavailable : ForecastUiState
-    data class Error(val error: DataError) : ForecastUiState
+    data class Error(val error: DataError, val locationLabel: String? = null) : ForecastUiState
     data class NoAllergies(val date: LocalDate, @StringRes val greeting: Int, val name: String, val locationLabel: String?) :
         ForecastUiState
     data class NoLocation(

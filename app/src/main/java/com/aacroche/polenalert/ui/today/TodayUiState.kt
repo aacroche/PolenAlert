@@ -33,7 +33,7 @@ sealed interface TodayUiState {
         val name: String
     ) : TodayUiState
 
-    data class Error(val error: DataError) : TodayUiState
+    data class Error(val error: DataError, val locationLabel: String? = null) : TodayUiState
     data class NoAllergies(
         val date: LocalDate,
         @StringRes val greeting: Int,

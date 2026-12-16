@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -61,6 +62,8 @@ import com.aacroche.polenalert.ui.components.MessageScreenWithTwoButtons
 import com.aacroche.polenalert.ui.components.OfflineSavedNote
 import com.aacroche.polenalert.ui.components.ScreenGreeting
 import com.aacroche.polenalert.ui.components.TodayHeader
+import com.aacroche.polenalert.ui.openSettings
+import com.aacroche.polenalert.ui.shouldShowRequestPermissionRationale
 import com.aacroche.polenalert.ui.theme.Inter
 import com.aacroche.polenalert.ui.theme.PolenAlertTheme
 import com.aacroche.polenalert.ui.theme.colors
@@ -99,9 +102,24 @@ fun ForecastScreen(
     onLocationPermission: () -> Unit,
     onSearchLocation: () -> Unit
 ) {
+    val context = LocalContext.current
+    var askedOnce by rememberSaveable { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { _ -> onLocationPermission() }
+    ) { _ ->
+        askedOnce = true
+        onLocationPermission()
+    }
+
+    val onRequestPermission = {
+        if (askedOnce && !context.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            context.openSettings()
+        } else {
+            askedOnce = true
+            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -197,7 +215,7 @@ fun ForecastScreen(
                         body = stringResource(R.string.location_description),
                         actionText = stringResource(R.string.location_permission_text_button),
                         actionText2 = stringResource(R.string.location_manual_text_button),
-                        onAction1 = { permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                        onAction1 = onRequestPermission,
                         onAction2 = onSearchLocation
                     )
                 }

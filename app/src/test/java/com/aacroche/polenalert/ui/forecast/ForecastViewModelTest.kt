@@ -279,4 +279,39 @@ class ForecastViewModelTest {
             assertEquals(ForecastUiState.OutOfCoverage, awaitItem())
         }
     }
+
+    @Test
+    fun `when error state and place present then error state has locationLabel`() = runTest {
+        val coords = com.aacroche.polenalert.domain.model.Coordinates(37.3891, -5.9845)
+        val sevilla = com.aacroche.polenalert.domain.model.Place(name = "Sevilla", region = "Andalucía", country = "España", coordinates = coords)
+        userPreferencesRepository.setManualPlace(sevilla)
+        userPreferencesRepository.setAllergy(PollenType.GRASS, true)
+        fakeRepository.days.value = emptyList()
+        fakeRepository.refreshResult = DataResult.Error(DataError.NO_CONNECTION)
+
+        val viewModel = ForecastViewModel(getMyPollen, clock)
+
+        viewModel.uiState.test {
+            assertEquals(ForecastUiState.Loading, awaitItem())
+            advanceUntilIdle()
+            val errorState = awaitItem() as ForecastUiState.Error
+            assertEquals("Sevilla · Andalucía", errorState.locationLabel)
+        }
+    }
+
+    @Test
+    fun `when no allergies state and place present then no allergies state has locationLabel`() = runTest {
+        val coords = com.aacroche.polenalert.domain.model.Coordinates(37.3891, -5.9845)
+        val sevilla = com.aacroche.polenalert.domain.model.Place(name = "Sevilla", region = "Andalucía", country = "España", coordinates = coords)
+        userPreferencesRepository.setManualPlace(sevilla)
+
+        val viewModel = ForecastViewModel(getMyPollen, clock)
+
+        viewModel.uiState.test {
+            assertEquals(ForecastUiState.Loading, awaitItem())
+            advanceUntilIdle()
+            val noAllergiesState = awaitItem() as ForecastUiState.NoAllergies
+            assertEquals("Sevilla · Andalucía", noAllergiesState.locationLabel)
+        }
+    }
 }
