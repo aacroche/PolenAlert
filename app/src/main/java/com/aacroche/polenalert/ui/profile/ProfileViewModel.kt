@@ -31,4 +31,8 @@ class ProfileViewModel @Inject constructor(
     fun onAllergyToggled(type: PollenType, enabled: Boolean) {
         viewModelScope.launch { repository.setAllergy(type, enabled) }
     }
+
+    fun onUseCurrentLocation() {
+        viewModelScope.launch { repository.setManualPlace(null) }
+    }
 }

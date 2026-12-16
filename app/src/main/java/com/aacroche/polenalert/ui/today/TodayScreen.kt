@@ -30,13 +30,14 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
@@ -57,6 +58,8 @@ import com.aacroche.polenalert.ui.components.MessageScreenWithTwoButtons
 import com.aacroche.polenalert.ui.components.OfflineSavedNote
 import com.aacroche.polenalert.ui.components.ScreenGreeting
 import com.aacroche.polenalert.ui.components.TodayHeader
+import com.aacroche.polenalert.ui.openSettings
+import com.aacroche.polenalert.ui.shouldShowRequestPermissionRationale
 import com.aacroche.polenalert.ui.theme.PolenAlertTheme
 import com.aacroche.polenalert.ui.theme.colors
 import com.aacroche.polenalert.ui.theme.dominantRisk
@@ -73,7 +76,8 @@ import java.time.format.FormatStyle
 fun TodayDestination(
     viewModel: TodayViewModel = hiltViewModel(),
     onOpenProfile: () -> Unit,
-    onSearchLocation: () -> Unit) {
+    onSearchLocation: () -> Unit
+) {
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -99,17 +103,33 @@ fun TodayScreen(
     onOpenProfile: () -> Unit,
     onLocationPermissionChanged: () -> Unit,
     onSearchLocation: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    var askedOnce by rememberSaveable { mutableStateOf(false) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { _ -> onLocationPermissionChanged() }
+    ) { _ ->
+        askedOnce = true
+        onLocationPermissionChanged()
+    }
+
+    val onRequestPermission = {
+        if (askedOnce && !context.shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_COARSE_LOCATION)) {
+            context.openSettings()
+        } else {
+            askedOnce = true
+            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     Column(
-        Modifier
+        modifier = modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
     ) {
-        TodayHeader(stringResource(R.string.madrid_location))
+        TodayHeader(state.headerText())
         Box(Modifier.weight(1f)) {
             when (state) {
                 is TodayUiState.Success -> {
@@ -168,7 +188,7 @@ fun TodayScreen(
                     LoadingScreen()
                 }
 
-                TodayUiState.OutOfSeason -> {
+                is TodayUiState.OutOfSeason -> {
                     MessageScreen(
                         title = stringResource(R.string.out_of_season),
                         body = "",
@@ -178,7 +198,7 @@ fun TodayScreen(
                 }
 
                 TodayUiState.OutOfCoverage -> {
-                    MessageScreen (
+                    MessageScreen(
                         title = stringResource(R.string.out_of_coverage),
                         body = "",
                         actionText = stringResource(R.string.location_manual_text_button),
@@ -228,7 +248,7 @@ fun TodayScreen(
                         body = stringResource(R.string.location_description),
                         actionText = stringResource(R.string.location_permission_text_button),
                         actionText2 = stringResource(R.string.location_manual_text_button),
-                        onAction1 = { permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+                        onAction1 = onRequestPermission,
                         onAction2 = onSearchLocation
                     )
                 }
@@ -306,8 +326,8 @@ fun RiskHeroCard(
             Box(
                 modifier = Modifier
                     .size(66.dp)
-                    .background(Color.White.copy(alpha = 0.08f), CircleShape)
-                    .border(1.dp, Color.White.copy(alpha = 0.2f), CircleShape),
+                    .background(onCard.copy(alpha = 0.08f), CircleShape)
+                    .border(1.dp, onCard.copy(alpha = 0.2f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -351,7 +371,9 @@ fun SectionTitle(
         )
         if (!isOffline) {
             savedAt?.let {
-                val time = savedAt.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+                val time = remember(savedAt) {
+                    savedAt.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT))
+                }
                 Text(
                     text = stringResource(R.string.updated_at, time),
                     style = MaterialTheme.typography.labelSmall,
@@ -396,9 +418,12 @@ private fun PollenLevelChipPreview() {
 }
 
 @Composable
-fun PollenCard(todayPollen: PollenReading) {
+fun PollenCard(
+    todayPollen: PollenReading,
+    modifier: Modifier = Modifier
+) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -445,5 +470,50 @@ fun PollenCard(todayPollen: PollenReading) {
 
             PollenLevelChip(todayPollen.level)
         }
+    }
+}
+
+@Composable
+private fun TodayUiState.headerText(): String = when (this) {
+    is TodayUiState.Success -> locationLabel ?: stringResource(R.string.profile_location_current)
+    is TodayUiState.NoAllergies -> locationLabel ?: stringResource(R.string.profile_location_current)
+    is TodayUiState.OutOfSeason -> locationLabel ?: stringResource(R.string.profile_location_current)
+    TodayUiState.OutOfCoverage -> stringResource(R.string.profile_location_current)
+    is TodayUiState.NoLocation,
+    TodayUiState.LocationUnavailable -> stringResource(R.string.profile_location_choose)
+    is TodayUiState.Error -> stringResource(R.string.profile_location_current)
+    TodayUiState.Loading -> ""
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TodayScreenSuccessPreview() {
+    PolenAlertTheme {
+        TodayScreen(
+            state = TodayUiState.Success(
+                today = com.aacroche.polenalert.domain.model.DailyPollen(
+                    date = "2025-05-15",
+                    readings = listOf(
+                        PollenReading(PollenType.GRASS, PollenLevel.HIGH, 45.0),
+                        PollenReading(PollenType.OLIVE, PollenLevel.MEDIUM, 22.0)
+                    )
+                ),
+                nextDays = emptyList(),
+                date = java.time.LocalDate.now(),
+                greeting = R.string.greeting_morning,
+                dominant = PollenReading(PollenType.GRASS, PollenLevel.HIGH, 45.0),
+                name = "Carlos",
+                locationLabel = "Madrid · Centro",
+                hasLocation = true,
+                isOffline = false,
+                savedAt = LocalDateTime.now(),
+                savedHoursAgo = 0,
+                isRefreshing = false
+            ),
+            onRetry = {},
+            onOpenProfile = {},
+            onLocationPermissionChanged = {},
+            onSearchLocation = {}
+        )
     }
 }

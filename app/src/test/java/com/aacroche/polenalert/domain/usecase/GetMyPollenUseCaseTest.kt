@@ -1,9 +1,11 @@
 package com.aacroche.polenalert.domain.usecase
 
 import app.cash.turbine.test
+import com.aacroche.polenalert.domain.model.Coordinates
 import com.aacroche.polenalert.domain.model.DailyPollen
 import com.aacroche.polenalert.domain.model.DataError
 import com.aacroche.polenalert.domain.model.DataResult
+import com.aacroche.polenalert.domain.model.Place
 import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenReading
 import com.aacroche.polenalert.domain.model.PollenType
@@ -260,6 +262,104 @@ class GetMyPollenUseCaseTest {
         getMyPollenUseCase().test {
             val item = awaitItem()
             assertEquals(MyPollenResult.Loading, item)
+        }
+    }
+
+    @Test
+    fun `when manual place is set then result place is manualPlace and getPlaceName is not called`() = runTest {
+        val sevilla = Place(
+            name = "Sevilla",
+            region = "Andalucía",
+            country = "España",
+            coordinates = Coordinates(37.3891, -5.9845)
+        )
+        fakePreferencesRepository.setManualPlace(sevilla)
+        fakePreferencesRepository.setPreferences(
+            UserPreferences(name = "Test", allergies = setOf(PollenType.OLIVE), manualPlace = sevilla)
+        )
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.Data
+            assertEquals(sevilla, item.place)
+            assertEquals(0, fakeLocationRepository.getPlaceNameCalls)
+        }
+    }
+
+    @Test
+    fun `when gps location with place name then place name is Madrid`() = runTest {
+        val coords = Coordinates(40.4168, -3.7038)
+        val madrid = Place(name = "Madrid", region = "Comunidad de Madrid", country = "España", coordinates = coords)
+        fakeLocationRepository.location = coords
+        fakeLocationRepository.placeName = madrid
+        fakePreferencesRepository.setPreferences(
+            UserPreferences(name = "Test", allergies = setOf(PollenType.OLIVE), manualPlace = null)
+        )
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.Data
+            assertEquals("Madrid", item.place?.name)
+        }
+    }
+
+    @Test
+    fun `when gps location without place name then emits data with empty place name`() = runTest {
+        val coords = Coordinates(40.4168, -3.7038)
+        val reading = PollenReading(type = PollenType.OLIVE, dailyMean = 30.0, level = PollenLevel.MEDIUM)
+        fakePollenRepository.days.value = listOf(DailyPollen(date = "2026-10-27", readings = listOf(reading)))
+        fakeLocationRepository.location = coords
+        fakeLocationRepository.placeName = null
+        fakePreferencesRepository.setPreferences(
+            UserPreferences(name = "Test", allergies = setOf(PollenType.OLIVE), manualPlace = null)
+        )
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.Data
+            assertEquals("", item.place?.name)
+            assertEquals(1, item.days.size)
+        }
+    }
+
+    @Test
+    fun `when location permission missing then place is null in LocationPermissionRequired`() = runTest {
+        fakeLocationRepository.hasPermission = false
+        fakePreferencesRepository.setPreferences(
+            UserPreferences(name = "Test", allergies = setOf(PollenType.OLIVE), manualPlace = null)
+        )
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.LocationPermissionRequired
+            assertEquals(null, item.place)
+        }
+    }
+
+    @Test
+    fun `when no allergies selected and place exists then NoAllergiesSelected includes place`() = runTest {
+        val coords = Coordinates(40.4168, -3.7038)
+        val madrid = Place(name = "Madrid", region = "Comunidad de Madrid", country = "España", coordinates = coords)
+        fakeLocationRepository.location = coords
+        fakeLocationRepository.placeName = madrid
+        fakePreferencesRepository.setPreferences(UserPreferences(name = "Test", allergies = emptySet()))
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.NoAllergiesSelected
+            assertEquals(madrid, item.place)
+        }
+    }
+
+    @Test
+    fun `when error on refresh with no cache then Error includes place`() = runTest {
+        val coords = Coordinates(40.4168, -3.7038)
+        val madrid = Place(name = "Madrid", region = "Comunidad de Madrid", country = "España", coordinates = coords)
+        fakeLocationRepository.location = coords
+        fakeLocationRepository.placeName = madrid
+        fakePollenRepository.days.value = emptyList()
+        fakePollenRepository.refreshResult = DataResult.Error(DataError.NO_CONNECTION)
+        fakePreferencesRepository.setPreferences(UserPreferences(name = "Test", allergies = setOf(PollenType.OLIVE)))
+
+        getMyPollenUseCase().test {
+            val item = awaitItem() as MyPollenResult.Error
+            assertEquals(madrid, item.place)
+            assertEquals(DataError.NO_CONNECTION, item.error)
         }
     }
 }

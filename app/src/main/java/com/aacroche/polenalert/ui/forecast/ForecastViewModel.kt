@@ -22,6 +22,8 @@ import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 
+import com.aacroche.polenalert.ui.toLocationLabel
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class ForecastViewModel @Inject constructor(
@@ -63,6 +65,7 @@ class ForecastViewModel @Inject constructor(
                         this.fetchedAt?.let { Duration.between(it, clock.instant()).toHours() }
                     Success(
                         days = days,
+                        locationLabel = this.place?.toLocationLabel(),
                         forecasts = forecasts,
                         isOffline = this.isOffline,
                         savedAt = savedAt,
@@ -73,7 +76,10 @@ class ForecastViewModel @Inject constructor(
         }
 
         is MyPollenResult.Error -> {
-            ForecastUiState.Error(this.error)
+            ForecastUiState.Error(
+                error = this.error,
+                locationLabel = this.place?.toLocationLabel()
+            )
         }
 
         is MyPollenResult.NoAllergiesSelected -> {
@@ -81,7 +87,8 @@ class ForecastViewModel @Inject constructor(
             NoAllergies(
                 date = now.toLocalDate(),
                 greeting = greetingFor(now.hour),
-                name = this.name
+                name = this.name,
+                locationLabel = this.place?.toLocationLabel()
             )
         }
 

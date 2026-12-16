@@ -1,6 +1,8 @@
 package com.aacroche.polenalert.ui.profile
 
 import app.cash.turbine.test
+import com.aacroche.polenalert.domain.model.Coordinates
+import com.aacroche.polenalert.domain.model.Place
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
 import com.aacroche.polenalert.utils.FakeUserPreferencesRepository
@@ -60,6 +62,22 @@ class ProfileViewModelTest {
             viewModel.onAllergyToggled(PollenType.GRASS, false)
             advanceUntilIdle()
             assertEquals(emptySet<PollenType>(), awaitItem().allergies)
+        }
+    }
+
+    @Test
+    fun `onUseCurrentLocation sets manualPlace to null`() = runTest {
+        val coords = Coordinates(37.3891, -5.9845)
+        val place = Place(name = "Sevilla", region = "Andalucía", country = "España", coordinates = coords)
+
+        viewModel.uiState.test {
+            assertEquals(null, awaitItem().manualPlace)
+
+            fakeRepository.setManualPlace(place)
+            assertEquals(place, awaitItem().manualPlace)
+
+            viewModel.onUseCurrentLocation()
+            assertEquals(null, awaitItem().manualPlace)
         }
     }
 }

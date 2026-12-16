@@ -22,6 +22,8 @@ import java.time.Duration
 import java.time.LocalDateTime
 
 
+import com.aacroche.polenalert.ui.toLocationLabel
+
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class TodayViewModel @Inject constructor(
@@ -54,9 +56,9 @@ class TodayViewModel @Inject constructor(
             }
             val visibleToday = today?.copy(readings = visibleReadings)
             val dominant = visibleToday?.dominantReading()
-
+            val locationLabel = place?.toLocationLabel()
             if (today == null || visibleReadings.isEmpty() || dominant == null) {
-                TodayUiState.OutOfSeason
+                TodayUiState.OutOfSeason(locationLabel)
             } else {
                 val now = LocalDateTime.now(clock)
                 val savedAt = this.fetchedAt?.atZone(clock.zone)?.toLocalDateTime()
@@ -70,6 +72,8 @@ class TodayViewModel @Inject constructor(
                     greeting = greetingFor(now.hour),
                     dominant = dominant,
                     name = this.name,
+                    locationLabel = locationLabel,
+                    hasLocation = this.place != null,
                     isOffline = this.isOffline,
                     savedAt = savedAt,
                     savedHoursAgo = savedHoursAgo,
@@ -79,7 +83,10 @@ class TodayViewModel @Inject constructor(
         }
 
         is MyPollenResult.Error -> {
-            TodayUiState.Error(this.error)
+            TodayUiState.Error(
+                error = this.error,
+                locationLabel = this.place?.toLocationLabel()
+            )
         }
 
         is MyPollenResult.NoAllergiesSelected -> {
@@ -87,7 +94,8 @@ class TodayViewModel @Inject constructor(
             NoAllergies(
                 date = now.toLocalDate(),
                 greeting = greetingFor(now.hour),
-                name = this.name
+                name = this.name,
+                locationLabel = this.place?.toLocationLabel()
             )
         }
 
