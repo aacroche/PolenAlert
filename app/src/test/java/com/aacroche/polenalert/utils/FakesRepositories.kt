@@ -77,6 +77,14 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setManualPlace(place: Place?) {
         _preferences.value = _preferences.value.copy(manualPlace = place)
     }
+
+    override suspend fun alertsEnabled(enabled: Boolean) {
+        _preferences.value = _preferences.value.copy(alertsEnabled = enabled)
+    }
+
+    override suspend fun setAlertLevel(level: com.aacroche.polenalert.domain.model.PollenLevel) {
+        _preferences.value = _preferences.value.copy(alertLevel = level)
+    }
 }
 
 class FakeLocationRepository(

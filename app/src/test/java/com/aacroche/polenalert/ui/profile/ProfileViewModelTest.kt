@@ -15,6 +15,10 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 
+import com.aacroche.polenalert.domain.model.PollenLevel
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
 
@@ -78,6 +82,30 @@ class ProfileViewModelTest {
 
             viewModel.onUseCurrentLocation()
             assertEquals(null, awaitItem().manualPlace)
+        }
+    }
+
+    @Test
+    fun `onAllertsEnabled toggles alert switch in fake repository and state`() = runTest {
+        viewModel.uiState.test {
+            assertFalse(awaitItem().alertsEnabled)
+
+            viewModel.onAllertsEnabled(true)
+            advanceUntilIdle()
+
+            assertTrue(awaitItem().alertsEnabled)
+        }
+    }
+
+    @Test
+    fun `onAlertLevelChanged updates alertLevel in fake repository and state`() = runTest {
+        viewModel.uiState.test {
+            assertEquals(PollenLevel.HIGH, awaitItem().alertLevel)
+
+            viewModel.onAlertLevelChanged(PollenLevel.MEDIUM)
+            advanceUntilIdle()
+
+            assertEquals(PollenLevel.MEDIUM, awaitItem().alertLevel)
         }
     }
 }
