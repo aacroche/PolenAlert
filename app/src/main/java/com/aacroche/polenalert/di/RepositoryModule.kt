@@ -1,9 +1,11 @@
 package com.aacroche.polenalert.di
 
+import com.aacroche.polenalert.data.notifications.AndroidPollenNotifier
 import com.aacroche.polenalert.data.preferences.UserPreferencesRepositoryImpl
 import com.aacroche.polenalert.data.repository.GeocodingRepositoryImpl
 import com.aacroche.polenalert.data.repository.LocationRepositoryImpl
 import com.aacroche.polenalert.data.repository.PollenRepositoryImpl
+import com.aacroche.polenalert.domain.model.PollenNotifier
 import com.aacroche.polenalert.domain.repository.GeocodingRepository
 import com.aacroche.polenalert.domain.repository.LocationRepository
 import com.aacroche.polenalert.domain.repository.PollenRepository
@@ -32,4 +34,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindUserPreferencesRepository(userPreferencesRepository: UserPreferencesRepositoryImpl): UserPreferencesRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindAndroidPollenNotifier(androidPollenNotifier: AndroidPollenNotifier): PollenNotifier
 }

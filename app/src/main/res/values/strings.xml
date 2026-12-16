@@ -107,4 +107,9 @@
     <string name="profile_alerts_switch">Avisarme cuando haya polen</string>
     <string name="profile_alerts_switch_subtitle">Una vez al día, solo con tus pólenes</string>
     <string name="profile_alerts_from">Desde %1$s</string>
+
+    <string name="notification_channel_name">Avisos de polen</string>
+    <string name="notification_channel_description">Te avisa cuando tus pólenes alcanzan el nivel que elegiste</string>
+    <string name="notification_title">Polen %1$s hoy</string>
+    <string name="notification_title_place">Polen %1$s hoy en %2$s</string>
 </resources>

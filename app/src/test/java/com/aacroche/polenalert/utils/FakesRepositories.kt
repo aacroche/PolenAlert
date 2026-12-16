@@ -78,12 +78,19 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
         _preferences.value = _preferences.value.copy(manualPlace = place)
     }
 
-    override suspend fun alertsEnabled(enabled: Boolean) {
+    override suspend fun setAlertsEnabled(enabled: Boolean) {
         _preferences.value = _preferences.value.copy(alertsEnabled = enabled)
     }
 
     override suspend fun setAlertLevel(level: com.aacroche.polenalert.domain.model.PollenLevel) {
         _preferences.value = _preferences.value.copy(alertLevel = level)
+    }
+}
+
+class FakePollenNotifier : com.aacroche.polenalert.domain.model.PollenNotifier {
+    var lastAlert: com.aacroche.polenalert.domain.model.PollenAlert? = null
+    override fun showPollenAlert(alert: com.aacroche.polenalert.domain.model.PollenAlert) {
+        lastAlert = alert
     }
 }
 

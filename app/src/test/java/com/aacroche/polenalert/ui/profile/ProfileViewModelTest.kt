@@ -3,21 +3,22 @@ package com.aacroche.polenalert.ui.profile
 import app.cash.turbine.test
 import com.aacroche.polenalert.domain.model.Coordinates
 import com.aacroche.polenalert.domain.model.Place
+import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
+import com.aacroche.polenalert.utils.FakePollenNotifier
 import com.aacroche.polenalert.utils.FakeUserPreferencesRepository
 import com.aacroche.polenalert.utils.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-
-import com.aacroche.polenalert.domain.model.PollenLevel
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ProfileViewModelTest {
@@ -26,12 +27,14 @@ class ProfileViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private lateinit var fakeRepository: FakeUserPreferencesRepository
+    private lateinit var fakeNotifier: FakePollenNotifier
     private lateinit var viewModel: ProfileViewModel
 
     @Before
     fun setUp() {
         fakeRepository = FakeUserPreferencesRepository()
-        viewModel = ProfileViewModel(fakeRepository)
+        fakeNotifier = FakePollenNotifier()
+        viewModel = ProfileViewModel(fakeRepository, fakeNotifier)
     }
 
     @Test
@@ -86,11 +89,11 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `onAllertsEnabled toggles alert switch in fake repository and state`() = runTest {
+    fun `onAlertsEnabled toggles alert switch in fake repository and state`() = runTest {
         viewModel.uiState.test {
             assertFalse(awaitItem().alertsEnabled)
 
-            viewModel.onAllertsEnabled(true)
+            viewModel.onAlertsEnabled(true)
             advanceUntilIdle()
 
             assertTrue(awaitItem().alertsEnabled)
@@ -107,6 +110,12 @@ class ProfileViewModelTest {
 
             assertEquals(PollenLevel.MEDIUM, awaitItem().alertLevel)
         }
+    }
+
+    @Test
+    fun `onTestAlert triggers pollen alert on notifier`() = runTest {
+        viewModel.onTestAlert()
+        assertNotNull(fakeNotifier.lastAlert)
     }
 }
 
