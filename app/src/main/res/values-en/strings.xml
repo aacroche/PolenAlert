@@ -108,4 +108,9 @@
     <string name="profile_alerts_switch">Notify me about pollen</string>
     <string name="profile_alerts_switch_subtitle">Once a day, only for your pollens</string>
     <string name="profile_alerts_from">From %1$s</string>
+
+    <string name="notification_channel_name">Pollen alerts</string>
+    <string name="notification_channel_description">Lets you know when your pollens reach the level you chose</string>
+    <string name="notification_title">%1$s pollen today</string>
+    <string name="notification_title_place">%1$s pollen today in %2$s</string>
 </resources>

@@ -1,5 +1,10 @@
 package com.aacroche.polenalert.ui.profile
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -44,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -51,8 +57,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aacroche.polenalert.BuildConfig
 import com.aacroche.polenalert.R
 import com.aacroche.polenalert.domain.model.Place
 import com.aacroche.polenalert.domain.model.PollenLevel
@@ -78,6 +86,7 @@ fun ProfileDestination(
         onUseCurrentLocation = viewModel::onUseCurrentLocation,
         onAlertsEnabled = viewModel::onAlertsEnabled,
         onAlertLevelChanged = viewModel::onAlertLevelChanged,
+        onTestAlert = viewModel::onTestAlert
     )
 }
 
@@ -90,11 +99,31 @@ fun ProfileScreen(
     onUseCurrentLocation: () -> Unit,
     onAlertsEnabled: (Boolean) -> Unit,
     onAlertLevelChanged: (PollenLevel) -> Unit,
+    onTestAlert: () -> Unit,
 ) {
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> onAlertsEnabled(granted) }
+
+    val context = LocalContext.current
+    val onSwitchChange: (Boolean) -> Unit = { checked ->
+        val needsPermission = checked &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+                PackageManager.PERMISSION_GRANTED
+
+        if (needsPermission) notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        else onAlertsEnabled(checked)
+    }
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
+        item {
+            if (BuildConfig.DEBUG) {
+                TextButton(onClick = onTestAlert) { Text("Probar aviso") }
+            }
+        }
         item {
             Text(
                 text = stringResource(R.string.profile_title),
@@ -114,7 +143,7 @@ fun ProfileScreen(
             AlertSection(
                 state.alertsEnabled,
                 state.alertLevel,
-                onAlertsEnabled,
+                onSwitchChange,
                 onAlertLevelChanged
             )
         }
@@ -348,7 +377,8 @@ private fun ProfileScreenPreview() {
             onSearchLocation = {},
             onUseCurrentLocation = {},
             onAlertsEnabled = {},
-            onAlertLevelChanged = {}
+            onAlertLevelChanged = {},
+            onTestAlert = {}
         )
     }
 }

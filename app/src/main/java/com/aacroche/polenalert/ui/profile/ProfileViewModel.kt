@@ -2,7 +2,10 @@ package com.aacroche.polenalert.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aacroche.polenalert.domain.model.PollenAlert
 import com.aacroche.polenalert.domain.model.PollenLevel
+import com.aacroche.polenalert.domain.model.PollenNotifier
+import com.aacroche.polenalert.domain.model.PollenReading
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
 import com.aacroche.polenalert.domain.repository.UserPreferencesRepository
@@ -15,7 +18,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val repository: UserPreferencesRepository
+    private val repository: UserPreferencesRepository,
+    private val notifier: PollenNotifier,
 ) : ViewModel() {
 
     val uiState: StateFlow<UserPreferences> = repository.preferences
@@ -43,6 +47,18 @@ class ProfileViewModel @Inject constructor(
 
     fun onAlertLevelChanged(level: PollenLevel) {
         viewModelScope.launch { repository.setAlertLevel(level) }
+    }
+
+    fun onTestAlert() {
+        notifier.showPollenAlert(
+            PollenAlert(
+                placeName = "Sevilla",
+                readings = listOf(
+                    PollenReading(PollenType.OLIVE, PollenLevel.HIGH, 220.0),
+                    PollenReading(PollenType.GRASS, PollenLevel.MEDIUM, 34.0),
+                ),
+            )
+        )
     }
 
 }
