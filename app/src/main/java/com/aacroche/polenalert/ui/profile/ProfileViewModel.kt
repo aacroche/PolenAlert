@@ -2,6 +2,7 @@ package com.aacroche.polenalert.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
 import com.aacroche.polenalert.domain.repository.UserPreferencesRepository
@@ -35,4 +36,13 @@ class ProfileViewModel @Inject constructor(
     fun onUseCurrentLocation() {
         viewModelScope.launch { repository.setManualPlace(null) }
     }
+
+    fun onAlertsEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setAlertsEnabled(enabled) }
+    }
+
+    fun onAlertLevelChanged(level: PollenLevel) {
+        viewModelScope.launch { repository.setAlertLevel(level) }
+    }
+
 }
