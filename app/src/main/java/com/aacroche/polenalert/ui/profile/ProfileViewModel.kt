@@ -37,8 +37,8 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { repository.setManualPlace(null) }
     }
 
-    fun onAllertsEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.alertsEnabled(enabled) }
+    fun onAlertsEnabled(enabled: Boolean) {
+        viewModelScope.launch { repository.setAlertsEnabled(enabled) }
     }
 
     fun onAlertLevelChanged(level: PollenLevel) {

@@ -11,6 +11,6 @@ interface UserPreferencesRepository {
     suspend fun setName(name: String)
     suspend fun setAllergy(type: PollenType, enabled: Boolean)
     suspend fun setManualPlace(place: Place?)
-    suspend fun alertsEnabled(enabled: Boolean)
+    suspend fun setAlertsEnabled(enabled: Boolean)
     suspend fun setAlertLevel(level: PollenLevel)
 }

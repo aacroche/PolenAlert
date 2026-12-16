@@ -78,7 +78,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     }
 
-    override suspend fun alertsEnabled(enabled: Boolean) {
+    override suspend fun setAlertsEnabled(enabled: Boolean) {
         dataStore.edit { it[ALERTS_ENABLED] = enabled }
     }
 

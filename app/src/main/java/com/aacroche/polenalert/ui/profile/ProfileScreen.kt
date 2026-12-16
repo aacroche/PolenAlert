@@ -76,7 +76,7 @@ fun ProfileDestination(
         onAllergyToggled = viewModel::onAllergyToggled,
         onSearchLocation = onSearchLocation,
         onUseCurrentLocation = viewModel::onUseCurrentLocation,
-        onAllertsEnabled = viewModel::onAllertsEnabled,
+        onAlertsEnabled = viewModel::onAlertsEnabled,
         onAlertLevelChanged = viewModel::onAlertLevelChanged,
     )
 }
@@ -88,7 +88,7 @@ fun ProfileScreen(
     onAllergyToggled: (PollenType, Boolean) -> Unit,
     onSearchLocation: () -> Unit,
     onUseCurrentLocation: () -> Unit,
-    onAllertsEnabled: (Boolean) -> Unit,
+    onAlertsEnabled: (Boolean) -> Unit,
     onAlertLevelChanged: (PollenLevel) -> Unit,
 ) {
     LazyColumn(
@@ -114,7 +114,7 @@ fun ProfileScreen(
             AlertSection(
                 state.alertsEnabled,
                 state.alertLevel,
-                onAllertsEnabled,
+                onAlertsEnabled,
                 onAlertLevelChanged
             )
         }
@@ -347,7 +347,7 @@ private fun ProfileScreenPreview() {
             onAllergyToggled = { _, _ -> },
             onSearchLocation = {},
             onUseCurrentLocation = {},
-            onAllertsEnabled = {},
+            onAlertsEnabled = {},
             onAlertLevelChanged = {}
         )
     }
