@@ -2,6 +2,7 @@ package com.aacroche.polenalert.data.preferences
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
@@ -9,6 +10,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.aacroche.polenalert.domain.model.Coordinates
 import com.aacroche.polenalert.domain.model.Place
+import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
 import com.aacroche.polenalert.domain.repository.UserPreferencesRepository
@@ -39,7 +41,11 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                         country = null,
                         coordinates = Coordinates(lat, lon),
                     )
-                } else null
+                } else null,
+                alertsEnabled = prefs[ALERTS_ENABLED] ?: false,
+                alertLevel = prefs[ALERT_LEVEL]
+                    ?.let { saved -> PollenLevel.entries.firstOrNull { it.name == saved } }
+                    ?: PollenLevel.HIGH,
             )
         }
 
@@ -72,6 +78,14 @@ class UserPreferencesRepositoryImpl @Inject constructor(
 
     }
 
+    override suspend fun alertsEnabled(enabled: Boolean) {
+        dataStore.edit { it[ALERTS_ENABLED] = enabled }
+    }
+
+    override suspend fun setAlertLevel(level: PollenLevel) {
+        dataStore.edit { it[ALERT_LEVEL] = level.name }
+    }
+
     private companion object {
         val NAME = stringPreferencesKey("name")
         val ALLERGIES = stringSetPreferencesKey("allergies")
@@ -79,5 +93,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val MANUAL_REGION = stringPreferencesKey("manual_region")
         val MANUAL_LAT = doublePreferencesKey("manual_lat")
         val MANUAL_LON = doublePreferencesKey("manual_lon")
+        val ALERTS_ENABLED = booleanPreferencesKey("alerts_enabled")
+        val ALERT_LEVEL = stringPreferencesKey("alert_level")
     }
 }

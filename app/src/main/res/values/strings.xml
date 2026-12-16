@@ -102,4 +102,9 @@
     <string name="profile_location_current_subtitle">Se usa la ubicación del móvil</string>
     <string name="profile_location_choose">Elegir ciudad</string>
     <string name="profile_location_change">Cambiar</string>
+
+    <string name="profile_alerts_title">Avisos</string>
+    <string name="profile_alerts_switch">Avisarme cuando haya polen</string>
+    <string name="profile_alerts_switch_subtitle">Una vez al día, solo con tus pólenes</string>
+    <string name="profile_alerts_from">Desde %1$s</string>
 </resources>

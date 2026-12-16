@@ -27,6 +27,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,10 +55,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aacroche.polenalert.R
 import com.aacroche.polenalert.domain.model.Place
+import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenType
 import com.aacroche.polenalert.domain.model.UserPreferences
 import com.aacroche.polenalert.ui.theme.PolenAlertTheme
 import com.aacroche.polenalert.ui.theme.getImg
+import com.aacroche.polenalert.ui.theme.labelRes
 import com.aacroche.polenalert.ui.theme.nameRes
 import com.aacroche.polenalert.ui.theme.scientificName
 
@@ -70,7 +75,9 @@ fun ProfileDestination(
         onNameSaved = viewModel::onNameSaved,
         onAllergyToggled = viewModel::onAllergyToggled,
         onSearchLocation = onSearchLocation,
-        onUseCurrentLocation = viewModel::onUseCurrentLocation
+        onUseCurrentLocation = viewModel::onUseCurrentLocation,
+        onAllertsEnabled = viewModel::onAllertsEnabled,
+        onAlertLevelChanged = viewModel::onAlertLevelChanged,
     )
 }
 
@@ -81,6 +88,8 @@ fun ProfileScreen(
     onAllergyToggled: (PollenType, Boolean) -> Unit,
     onSearchLocation: () -> Unit,
     onUseCurrentLocation: () -> Unit,
+    onAllertsEnabled: (Boolean) -> Unit,
+    onAlertLevelChanged: (PollenLevel) -> Unit,
 ) {
     LazyColumn(
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
@@ -99,6 +108,14 @@ fun ProfileScreen(
                 state.manualPlace,
                 onChangeLocation = onSearchLocation,
                 onUseCurrentLocation = onUseCurrentLocation
+            )
+        }
+        item {
+            AlertSection(
+                state.alertsEnabled,
+                state.alertLevel,
+                onAllertsEnabled,
+                onAlertLevelChanged
             )
         }
         item {
@@ -146,7 +163,10 @@ fun LocationSection(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     Icon(
                         imageVector = if (place == null) Icons.Default.LocationOn else Icons.Default.Place,
                         contentDescription = null,
@@ -158,8 +178,9 @@ fun LocationSection(
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
-                        val subtitle = if (place == null) stringResource(R.string.profile_location_current_subtitle)
-                        else place.region
+                        val subtitle =
+                            if (place == null) stringResource(R.string.profile_location_current_subtitle)
+                            else place.region
                         if (subtitle != null) {
                             Text(
                                 text = subtitle,
@@ -188,6 +209,7 @@ fun LocationSection(
         }
     }
 }
+
 @Composable
 private fun NameField(name: String, onNameSaved: (String) -> Unit) {
     var text by rememberSaveable(name) { mutableStateOf(name) }
@@ -262,6 +284,56 @@ private fun AllergyRow(type: PollenType, checked: Boolean, onCheckedChange: (Boo
     }
 }
 
+@Composable
+fun AlertSection(
+    enabled: Boolean,
+    level: PollenLevel,
+    onEnabledChange: (Boolean) -> Unit,
+    onLevelChange: (PollenLevel) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            stringResource(R.string.profile_alerts_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.profile_alerts_switch),
+                    style = MaterialTheme.typography.titleSmall
+                )
+                Text(
+                    stringResource(R.string.profile_alerts_switch_subtitle),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(checked = enabled, onCheckedChange = onEnabledChange)
+        }
+
+        val options = listOf(PollenLevel.MEDIUM, PollenLevel.HIGH)
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            options.forEachIndexed { index, option ->
+                SegmentedButton(
+                    selected = level == option,
+                    onClick = { onLevelChange(option) },
+                    enabled = enabled,
+                    shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                ) {
+                    Text(
+                        stringResource(
+                            R.string.profile_alerts_from,
+                            stringResource(option.labelRes())
+                        )
+                    )
+                }
+            }
+        }
+    }
+}
+
 @Preview(showBackground = true)
 @Composable
 private fun ProfileScreenPreview() {
@@ -274,7 +346,9 @@ private fun ProfileScreenPreview() {
             onNameSaved = {},
             onAllergyToggled = { _, _ -> },
             onSearchLocation = {},
-            onUseCurrentLocation = {}
+            onUseCurrentLocation = {},
+            onAllertsEnabled = {},
+            onAlertLevelChanged = {}
         )
     }
 }

@@ -103,4 +103,9 @@
     <string name="profile_location_current_subtitle">Using your phone\'s location</string>
     <string name="profile_location_choose">Choose city</string>
     <string name="profile_location_change">Change</string>
+
+    <string name="profile_alerts_title">Alerts</string>
+    <string name="profile_alerts_switch">Notify me about pollen</string>
+    <string name="profile_alerts_switch_subtitle">Once a day, only for your pollens</string>
+    <string name="profile_alerts_from">From %1$s</string>
 </resources>
