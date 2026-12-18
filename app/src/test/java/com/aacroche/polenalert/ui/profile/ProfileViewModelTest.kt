@@ -28,13 +28,15 @@ class ProfileViewModelTest {
 
     private lateinit var fakeRepository: FakeUserPreferencesRepository
     private lateinit var fakeNotifier: FakePollenNotifier
+    private lateinit var fakeScheduler: com.aacroche.polenalert.utils.FakeAlertScheduler
     private lateinit var viewModel: ProfileViewModel
 
     @Before
     fun setUp() {
         fakeRepository = FakeUserPreferencesRepository()
         fakeNotifier = FakePollenNotifier()
-        viewModel = ProfileViewModel(fakeRepository, fakeNotifier)
+        fakeScheduler = com.aacroche.polenalert.utils.FakeAlertScheduler()
+        viewModel = ProfileViewModel(fakeRepository, fakeNotifier, fakeScheduler)
     }
 
     @Test
