@@ -77,4 +77,8 @@ class PollenRepositoryImpl @Inject constructor(
                 DataResult.Error(DataError.UNKNOWN)
             }
         }
+
+    override suspend fun lastCachedCoordinates(): Coordinates? {
+        return pollenDao.cachedLocation(LocalDate.now(clock))?.let { Coordinates(it.latitude, it.longitude) }
+    }
 }
