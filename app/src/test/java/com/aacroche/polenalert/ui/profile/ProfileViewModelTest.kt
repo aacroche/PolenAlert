@@ -91,7 +91,7 @@ class ProfileViewModelTest {
     }
 
     @Test
-    fun `onAlertsEnabled toggles alert switch in fake repository and state`() = runTest {
+    fun `onAlertsEnabled toggles alert switch in fake repository and state and scheduler`() = runTest {
         viewModel.uiState.test {
             assertFalse(awaitItem().alertsEnabled)
 
@@ -99,7 +99,20 @@ class ProfileViewModelTest {
             advanceUntilIdle()
 
             assertTrue(awaitItem().alertsEnabled)
+            assertTrue(fakeScheduler.scheduled)
+
+            viewModel.onAlertsEnabled(false)
+            advanceUntilIdle()
+
+            assertFalse(awaitItem().alertsEnabled)
+            assertFalse(fakeScheduler.scheduled)
         }
+    }
+
+    @Test
+    fun `runNow calls scheduler runNow`() = runTest {
+        viewModel.runNow()
+        assertTrue(fakeScheduler.runNowCalled)
     }
 
     @Test

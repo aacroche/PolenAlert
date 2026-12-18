@@ -96,8 +96,10 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
 
 class FakeAlertScheduler : com.aacroche.polenalert.domain.AlertScheduler {
     var scheduled = false
+    var runNowCalled = false
     override fun schedule() { scheduled = true }
     override fun cancel() { scheduled = false }
+    override fun runNow() { runNowCalled = true }
 }
 
 class FakePollenNotifier : com.aacroche.polenalert.domain.model.PollenNotifier {
