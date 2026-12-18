@@ -66,4 +66,8 @@ class ProfileViewModel @Inject constructor(
         )
     }
 
+    fun runNow() {
+        scheduler.runNow()
+    }
+
 }

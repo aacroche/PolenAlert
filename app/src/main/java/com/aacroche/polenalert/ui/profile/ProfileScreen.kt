@@ -86,7 +86,8 @@ fun ProfileDestination(
         onUseCurrentLocation = viewModel::onUseCurrentLocation,
         onAlertsEnabled = viewModel::onAlertsEnabled,
         onAlertLevelChanged = viewModel::onAlertLevelChanged,
-        onTestAlert = viewModel::onTestAlert
+        onTestAlert = viewModel::onTestAlert,
+        onRunNow = viewModel::runNow
     )
 }
 
@@ -100,6 +101,7 @@ fun ProfileScreen(
     onAlertsEnabled: (Boolean) -> Unit,
     onAlertLevelChanged: (PollenLevel) -> Unit,
     onTestAlert: () -> Unit,
+    onRunNow: () -> Unit,
 ) {
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -121,7 +123,10 @@ fun ProfileScreen(
     ) {
         item {
             if (BuildConfig.DEBUG) {
-                TextButton(onClick = onTestAlert) { Text("Probar aviso") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = onTestAlert) { Text("Probar aviso") }
+                    TextButton(onClick = onRunNow) { Text("Comprobar ahora") }
+                }
             }
         }
         item {
@@ -378,7 +383,8 @@ private fun ProfileScreenPreview() {
             onUseCurrentLocation = {},
             onAlertsEnabled = {},
             onAlertLevelChanged = {},
-            onTestAlert = {}
+            onTestAlert = {},
+            onRunNow = {}
         )
     }
 }

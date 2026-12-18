@@ -5,6 +5,7 @@ import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.aacroche.polenalert.domain.AlertScheduler
@@ -31,6 +32,10 @@ class WorkManagerAlertScheduler @Inject constructor(
 
     override fun cancel() {
         workManager.cancelUniqueWork(WORK_NAME)
+    }
+
+    override fun runNow() {
+        workManager.enqueue(OneTimeWorkRequestBuilder<PollenCheckWorker>().build())
     }
 
     private companion object { const val WORK_NAME = "daily_pollen_check" }

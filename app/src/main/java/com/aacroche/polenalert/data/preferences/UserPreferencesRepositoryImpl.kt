@@ -48,7 +48,7 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                     ?.let { saved -> PollenLevel.entries.firstOrNull { it.name == saved } }
                     ?: PollenLevel.HIGH,
                 lastAlertDate = prefs[LAST_ALERT_DATE]
-                    ?.let { LocalDate.parse(it) }
+                    ?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
             )
         }
 
