@@ -43,6 +43,9 @@ class FakePollenRepository : PollenRepository {
             }
         }
 
+    var cachedCoordinates: Coordinates? = null
+    override suspend fun lastCachedCoordinates(): Coordinates? = cachedCoordinates
+
     override fun observeDailyPollen(coordinates: com.aacroche.polenalert.domain.model.Coordinates): Flow<PollenSnapshot> =
         combine(days, fetchedAt) { d, f -> PollenSnapshot(d, f) }
 
@@ -85,6 +88,16 @@ class FakeUserPreferencesRepository : UserPreferencesRepository {
     override suspend fun setAlertLevel(level: com.aacroche.polenalert.domain.model.PollenLevel) {
         _preferences.value = _preferences.value.copy(alertLevel = level)
     }
+
+    override suspend fun setLastAlertDate(date: java.time.LocalDate) {
+        _preferences.value = _preferences.value.copy(lastAlertDate = date)
+    }
+}
+
+class FakeAlertScheduler : com.aacroche.polenalert.domain.AlertScheduler {
+    var scheduled = false
+    override fun schedule() { scheduled = true }
+    override fun cancel() { scheduled = false }
 }
 
 class FakePollenNotifier : com.aacroche.polenalert.domain.model.PollenNotifier {

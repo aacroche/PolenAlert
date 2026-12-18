@@ -5,6 +5,8 @@ import com.aacroche.polenalert.data.preferences.UserPreferencesRepositoryImpl
 import com.aacroche.polenalert.data.repository.GeocodingRepositoryImpl
 import com.aacroche.polenalert.data.repository.LocationRepositoryImpl
 import com.aacroche.polenalert.data.repository.PollenRepositoryImpl
+import com.aacroche.polenalert.data.work.WorkManagerAlertScheduler
+import com.aacroche.polenalert.domain.AlertScheduler
 import com.aacroche.polenalert.domain.model.PollenNotifier
 import com.aacroche.polenalert.domain.repository.GeocodingRepository
 import com.aacroche.polenalert.domain.repository.LocationRepository
@@ -38,4 +40,8 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindAndroidPollenNotifier(androidPollenNotifier: AndroidPollenNotifier): PollenNotifier
+
+    @Binds
+    @Singleton
+    abstract fun bindAlertScheduler(workManagerAlertScheduler: WorkManagerAlertScheduler): AlertScheduler
 }

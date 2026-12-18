@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import java.io.IOException
+import java.time.LocalDate
 
 class UserPreferencesRepositoryImpl @Inject constructor(
     private val dataStore: DataStore<Preferences>
@@ -46,6 +47,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(
                 alertLevel = prefs[ALERT_LEVEL]
                     ?.let { saved -> PollenLevel.entries.firstOrNull { it.name == saved } }
                     ?: PollenLevel.HIGH,
+                lastAlertDate = prefs[LAST_ALERT_DATE]
+                    ?.let { LocalDate.parse(it) }
             )
         }
 
@@ -86,6 +89,10 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         dataStore.edit { it[ALERT_LEVEL] = level.name }
     }
 
+    override suspend fun setLastAlertDate(date: LocalDate) {
+        dataStore.edit { it[LAST_ALERT_DATE] = date.toString() }
+    }
+
     private companion object {
         val NAME = stringPreferencesKey("name")
         val ALLERGIES = stringSetPreferencesKey("allergies")
@@ -95,5 +102,6 @@ class UserPreferencesRepositoryImpl @Inject constructor(
         val MANUAL_LON = doublePreferencesKey("manual_lon")
         val ALERTS_ENABLED = booleanPreferencesKey("alerts_enabled")
         val ALERT_LEVEL = stringPreferencesKey("alert_level")
+        val LAST_ALERT_DATE = stringPreferencesKey("last_alert_date")
     }
 }

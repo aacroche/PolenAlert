@@ -2,6 +2,7 @@ package com.aacroche.polenalert.ui.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.aacroche.polenalert.domain.AlertScheduler
 import com.aacroche.polenalert.domain.model.PollenAlert
 import com.aacroche.polenalert.domain.model.PollenLevel
 import com.aacroche.polenalert.domain.model.PollenNotifier
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 class ProfileViewModel @Inject constructor(
     private val repository: UserPreferencesRepository,
     private val notifier: PollenNotifier,
+    private val scheduler: AlertScheduler,
 ) : ViewModel() {
 
     val uiState: StateFlow<UserPreferences> = repository.preferences
@@ -42,7 +44,10 @@ class ProfileViewModel @Inject constructor(
     }
 
     fun onAlertsEnabled(enabled: Boolean) {
-        viewModelScope.launch { repository.setAlertsEnabled(enabled) }
+        viewModelScope.launch {
+            repository.setAlertsEnabled(enabled)
+            if (enabled) scheduler.schedule() else scheduler.cancel()
+        }
     }
 
     fun onAlertLevelChanged(level: PollenLevel) {

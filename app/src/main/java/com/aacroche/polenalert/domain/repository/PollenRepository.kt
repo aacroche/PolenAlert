@@ -8,4 +8,5 @@ import kotlinx.coroutines.flow.Flow
 interface PollenRepository {
     fun observeDailyPollen(coordinates: Coordinates): Flow<PollenSnapshot>
     suspend fun refresh(coordinates: Coordinates, force: Boolean = false) : DataResult<Unit>
+    suspend fun lastCachedCoordinates(): Coordinates?
 }
